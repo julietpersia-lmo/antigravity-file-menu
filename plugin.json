@@ -3,5 +3,8 @@
   "displayName": "Codex 右键菜单 (File & Link Menu)",
   "description": "在 Antigravity 聊天与工作流中还原 Codex 桌面端右键菜单体验：支持首选编辑器行号直达、打开方式二级子菜单、在此目录打开终端、另存为、复制路径/正文、在文件资源管理器中显示及外部网页链接右键操作。",
   "version": "2.0.0",
-  "logo": "assets/logo.svg"
+  "logo": "assets/logo.svg",
+  "author": "julietpersia-lmo",
+  "repository": "https://github.com/julietpersia-lmo/antigravity-file-menu",
+  "homepage": "https://github.com/julietpersia-lmo/antigravity-file-menu"
 }

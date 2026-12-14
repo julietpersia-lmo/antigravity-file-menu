@@ -181,7 +181,6 @@ export function mountFileMenu(parseLocalTarget, parseExternalWebUrl, canOpenByAs
     const baseName = item.path.split('\\').filter(Boolean).at(-1) || item.path;
     const hasDot = baseName.includes('.');
     const canAssoc = !hasDot || canOpenByAssociation(item.path);
-    const canCopy = canCopyText(item.path);
 
     // 构建 Codex 同款「打开方式 ▸」二级子菜单
     const submenuItems = [];
@@ -291,21 +290,9 @@ export function mountFileMenu(parseLocalTarget, parseExternalWebUrl, canOpenByAs
       payload: { action: 'copyPath', path: item.path },
     });
 
-    // 6. 复制文件内容
-    if (canCopy || !hasDot) {
-      rows.push({
-        type: 'action',
-        label: '复制文件内容',
-        icon: 'copyContent',
-        disabled: !canCopy,
-        disabledHint: '此文件类型不支持按纯文本复制内容',
-        payload: { action: 'copyContent', path: item.path },
-      });
-    }
-
     rows.push({ type: 'sep' });
 
-    // 7. 在文件资源管理器中显示（Codex 官方中文文案）
+    // 6. 在文件资源管理器中显示（Codex 官方中文文案）
     rows.push({
       type: 'action',
       label: '在文件资源管理器中显示',
@@ -485,6 +472,7 @@ export function mountFileMenu(parseLocalTarget, parseExternalWebUrl, canOpenByAs
         sub.append(btn);
       }
 
+      sub.addEventListener('pointerdown', e => e.stopPropagation());
       sub.addEventListener('pointerenter', () => clearTimeout(hideSubTimer));
       sub.addEventListener('keydown', key => {
         const idx = subButtons.indexOf(root.activeElement);
@@ -585,6 +573,7 @@ export function mountFileMenu(parseLocalTarget, parseExternalWebUrl, canOpenByAs
       panel.append(button);
     }
 
+    panel.addEventListener('pointerdown', e => e.stopPropagation());
     root.append(panel);
 
     panel.addEventListener('keydown', key => {

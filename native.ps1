@@ -47,16 +47,75 @@ function Get-PlainText([string]$inputFile) {
     $value
 }
 
+$clipboardBindings = @'
+using System;
+using System.Runtime.InteropServices;
+using System.Threading;
+public static class FileMenuClipboard {
+    private const uint CF_UNICODETEXT = 13;
+    private const uint GMEM_MOVEABLE = 0x0002;
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool OpenClipboard(IntPtr hWndNewOwner);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool CloseClipboard();
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool EmptyClipboard();
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr SetClipboardData(uint uFormat, IntPtr hMem);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GlobalAlloc(uint uFlags, UIntPtr dwBytes);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GlobalLock(IntPtr hMem);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GlobalUnlock(IntPtr hMem);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GlobalFree(IntPtr hMem);
+
+    public static void SetText(string text) {
+        if (text == null) text = "";
+        for (int attempt = 0; attempt < 25; attempt++) {
+            if (OpenClipboard(IntPtr.Zero)) {
+                try {
+                    EmptyClipboard();
+                    int bytes = (text.Length + 1) * 2;
+                    IntPtr hGlobal = GlobalAlloc(GMEM_MOVEABLE, (UIntPtr)bytes);
+                    if (hGlobal == IntPtr.Zero) throw new Exception("clipboard_alloc_failed");
+                    IntPtr target = GlobalLock(hGlobal);
+                    if (target == IntPtr.Zero) { GlobalFree(hGlobal); throw new Exception("clipboard_lock_failed"); }
+                    try {
+                        Marshal.Copy(text.ToCharArray(), 0, target, text.Length);
+                        Marshal.WriteInt16(target, text.Length * 2, 0);
+                    } finally {
+                        GlobalUnlock(hGlobal);
+                    }
+                    if (SetClipboardData(CF_UNICODETEXT, hGlobal) == IntPtr.Zero) {
+                        GlobalFree(hGlobal);
+                        throw new Exception("clipboard_set_failed");
+                    }
+                    return;
+                } finally {
+                    CloseClipboard();
+                }
+            }
+            Thread.Sleep(40);
+        }
+        throw new Exception("clipboard_busy");
+    }
+}
+'@
+
 function Set-FileMenuClipboard([string]$value) {
     if ([string]::IsNullOrEmpty($value)) { throw 'empty_text' }
-    Add-Type -AssemblyName PresentationCore
     for ($attempt = 1; $attempt -le 5; $attempt++) {
-        try { [Windows.Clipboard]::SetText($value); return }
-        catch [Runtime.InteropServices.COMException] {
-            if ($attempt -eq 5) { throw }
-            Start-Sleep -Milliseconds 75
+        try {
+            Set-Clipboard -Value $value -ErrorAction Stop
+            return
+        } catch {
+            if ($attempt -lt 5) { Start-Sleep -Milliseconds 60 }
         }
     }
+    Add-Type -TypeDefinition $clipboardBindings
+    [FileMenuClipboard]::SetText($value)
 }
 
 $shellBindings = @'

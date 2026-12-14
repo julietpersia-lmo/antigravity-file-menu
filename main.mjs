@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
@@ -24,7 +24,9 @@ import {
 } from './targets.mjs';
 
 const runProcess = promisify(execFile);
-const system32 = path.join(process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows', 'System32');
+const windowsRoot = process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows';
+const system32 = path.join(windowsRoot, 'System32');
+const explorerExe = path.join(windowsRoot, 'explorer.exe');
 const powerShell = path.join(system32, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 const shellArgs = ['-NoLogo', '-NoProfile', '-NonInteractive', '-Sta'];
 const roaming = process.env.APPDATA || path.join(homedir(), 'AppData', 'Roaming');
@@ -192,7 +194,7 @@ async function discoverFrom(file) {
     try {
       const url = new URL(target.url);
       return (
-        url.protocol === 'https:' &&
+        (url.protocol === 'http:' || url.protocol === 'https:') &&
         ['127.0.0.1', 'localhost'].includes(url.hostname) &&
         target.webSocketDebuggerUrl === 'ws://127.0.0.1:' + port + '/devtools/page/' + target.id
       );
@@ -482,6 +484,20 @@ async function runAction(payload, notify) {
     }
 
     if (action === 'reveal') {
+      if (isDir && /^[A-Z]:\\$/i.test(resolved)) {
+        const child = spawn(explorerExe, [resolved], { detached: true, stdio: 'ignore' });
+        child.unref();
+        return;
+      }
+      if (!resolved.includes(',')) {
+        const child = spawn(explorerExe, ['/select,"' + resolved + '"'], {
+          windowsVerbatimArguments: true,
+          detached: true,
+          stdio: 'ignore',
+        });
+        child.unref();
+        return;
+      }
       await execNative({ action: 'reveal', path: resolved });
       return;
     }
@@ -595,7 +611,7 @@ function startMcpCompanionProtocol() {
         result: {
           protocolVersion: msg.params?.protocolVersion || '2024-11-05',
           capabilities: { tools: {} },
-          serverInfo: { name: 'agy-file-menu', version: '2.0.0' },
+          serverInfo: { name: 'agy-file-menu', version: '2.0.1' },
         },
       });
       return;

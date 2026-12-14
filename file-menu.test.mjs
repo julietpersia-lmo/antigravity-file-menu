@@ -225,6 +225,13 @@ test('runs the serialized main and isolated world handlers against chat and tool
   ]) {
     assert.deepEqual(rightClick(el), { canceled: true, file: 'C:\\work\\' + filename, line });
   }
+  const activeMenuHost = document.documentElement.children.find(el => !el.removed);
+  const menuLabels = activeMenuHost.shadow.children[0].children
+    .filter(node => node.tag === 'button')
+    .map(btn => btn.children.find(c => c.className === 'label')?.textContent);
+  assert.ok(menuLabels.includes('复制路径'));
+  assert.ok(menuLabels.includes('在文件资源管理器中显示'));
+  assert.equal(menuLabels.includes('复制文件内容'), false);
   assert.equal(document.documentElement.children.filter(el => !el.removed).length, 1);
   for (const el of [block, wrappedBlock, new Element('button', pre)]) {
     assert.equal(rightClick(el).canceled, false);

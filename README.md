@@ -1,4 +1,4 @@
-# Codex 右键菜单 (`agy-file-menu` v2.0)
+# Codex 右键菜单 (`agy-file-menu` v2.0.1)
 
 在 Windows 版 **Google Antigravity** 聊天区与工作流过程区中，1:1 还原 **OpenAI Codex 桌面端** 的文件与链接右键菜单体验，同时保持左键原有的右侧栏预览功能不变。
 
@@ -18,7 +18,7 @@
    - **打开文件 / 打开**：调用系统默认关联应用打开文档、表格、PDF、图片、压缩包、MATLAB 文件或目录
    - **在 {首选编辑器} 中打开 (:行号)**：自动识别本机已装的 VS Code / Cursor / Windsurf / Zed / Sublime Text / Notepad++ / JetBrains 系列（支持 C/D 盘与 PATH 探测），带行号链接直接 `--goto` 精准跳转到对应行，并自动记住你在「打开方式」中选过的首选编辑器
    - **打开方式 ▸**：悬停或按 `→` 展开二级子菜单，包含全部已装编辑器、**在此目录打开终端**（Windows Terminal / PowerShell / Git Bash / CMD）以及 Windows 原生 **选择其他应用…**
-   - **另存为…** / **复制路径** / **复制文件内容**（含代码、纯文本及 `.docx` Word 正文提取）
+   - **另存为…** / **复制路径**
    - **在文件资源管理器中显示**：打开资源管理器并高亮选中目标文件或文件夹
 
 ## 诊断与手动模式
